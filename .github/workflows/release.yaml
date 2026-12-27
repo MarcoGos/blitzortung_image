@@ -12,7 +12,15 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/checkout@v5
+      - name: Check out code from GitHub
+        uses: actions/checkout@v7.0.1
+
+      - name: Set integration version
+        run: |
+          version="${{ github.event.release.tag_name }}"
+          version=${version#v}
+          sed -i -E 's/"version": *"[^"]+"/"version": "'"$version"'"/' custom_components/blitzortung_image/manifest.json
+
       - name: Build blitzortung_image.zip
         run: |
           cd custom_components/blitzortung_image
@@ -21,6 +29,7 @@ jobs:
             -x "*.pyc" \
             -x "*.pytest_cache*" \
             -x "*.DS_Store*"
+
       - name: Upload zip to release
         uses: softprops/action-gh-release@v2
         with:
